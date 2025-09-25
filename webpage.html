@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlanFlow — Professional Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    :root {
+      --bg-a: #0b1020;
+      --bg-b: #0d1328;
+      --card: rgba(255,255,255,0.06);
+      --stroke: rgba(255,255,255,0.14);
+      --text: #eef2ff;
+      --muted: #c7d2fe;
+      --accent: #60a5fa;
+      --accent-strong: #3b82f6;
+    }
+    .dark :root, .dark {
+      --bg-a: #0b1020;
+      --bg-b: #0d1328;
+      --card: rgba(0,0,0,0.35);
+      --stroke: rgba(255,255,255,0.12);
+      --text: #eef2ff;
+      --muted: #c7d2fe;
+      --accent: #60a5fa;
+      --accent-strong: #3b82f6;
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--stroke);
+    }
+    .no-tap-highlight { -webkit-tap-highlight-color: transparent; }
+    /* Subtle grid background */
+    .pro-bg:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(1000px 600px at 10% -10%, rgba(96,165,250,0.14), transparent 60%),
+        radial-gradient(900px 500px at 110% 110%, rgba(147,197,253,0.10), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pro-bg:after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-[Inter] text-[color:var(--text)] bg-gradient-to-br from-[color:var(--bg-a)] to-[color:var(--bg-b)] antialiased pro-bg">
+  <!-- Page wrapper -->
+  <div class="relative z-10 max-w-6xl mx-auto px-5 py-8 md:py-12">
+    <!-- Header -->
+    <header class="card rounded-2xl px-5 py-4 md:px-6 md:py-5 flex items-center justify-between shadow-2xl">
+      <div class="flex items-center gap-3">
+        <!-- Logo (SVG) -->
+        <div class="h-10 w-10 grid place-items-center rounded-xl bg-white/5 ring-1 ring-white/10">
+          <svg viewBox="0 0 64 64" class="h-7 w-7 text-[color:var(--text)]">
+            <defs>
+              <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#93c5fd"/>
+                <stop offset="100%" stop-color="#60a5fa"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="url(#glow)"/>
+            <path d="M20 38 L28 22 L36 38 L44 22" stroke="rgba(255,255,255,0.95)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">PlanFlow</h1>
+          <p class="text-xs md:text-sm text-[color:var(--muted)] -mt-0.5">A professional planner for work, study, and life</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5">
+        <a href="#planner" class="no-tap-highlight px-3 py-2 rounded-lg text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-white/5 transition">Planner</a>
+        <a href="#about" class="no-tap-highlight px-3 py-2 rounded-lg text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-white/5 transition">About</a>
+        <a href="#contact" class="no-tap-highlight px-3 py-2 rounded-lg text-[color:var(--muted)] hover:text-[color:var(--text)] hover:bg-white/5 transition">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="no-tap-highlight card text-[color:var(--text)] px-3 py-2 rounded-xl hover:bg-white/10 transition flex items-center gap-2">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span class="hidden sm:inline">Theme</span>
+        </button>
+        <a href="#planner" class="no-tap-highlight bg-[color:var(--accent)] hover:bg-[color:var(--accent-strong)] text-slate-900 font-semibold px-4 py-2 rounded-xl shadow-lg transition">Open Planner</a>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="home" class="mt-8 md:mt-12 card rounded-3xl p-6 md:p-10 shadow-2xl">
+      <div class="grid md:grid-cols-2 gap-8 md:gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/10 text-[color:var(--text)] px-3 py-1.5 rounded-full text-xs md:text-sm mb-4">
+            <span class="inline-block h-2 w-2 rounded-full bg-[color:var(--accent)] animate-pulse"></span>
+            Live demo
+          </div>
+          <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
+            Plan with clarity and confidence
+          </h2>
+          <p class="mt-4 text-[color:var(--muted)] md:text-lg">
+            Business, Student, or Personal—PlanFlow adapts to your day with clean lists, quick entry, and focused tips.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#planner" class="no-tap-highlight bg-[color:var(--accent)] hover:bg-[color:var(--accent-strong)] text-slate-900 font-semibold px-5 py-3 rounded-xl shadow-lg transition">
+              Start planning
+            </a>
+            <a href="#about" class="no-tap-highlight card hover:bg-white/10 text-[color:var(--text)] font-semibold px-5 py-3 rounded-xl transition">
+              Learn more
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero visual: subtle analytics tiles -->
+        <div class="relative">
+          <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-blue-400/10 via-indigo-400/10 to-sky-300/10 blur-2xl"></div>
+          <div class="relative card rounded-2xl p-5 md:p-6">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="h-24 rounded-xl bg-gradient-to-br from-slate-700/60 to-slate-600/50 ring-1 ring-white/10 shadow-inner"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-blue-700/50 to-indigo-600/40 ring-1 ring-white/10"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-slate-700/60 to-slate-600/50 ring-1 ring-white/10"></div>
+              <div class="col-span-2 h-24 rounded-xl bg-gradient-to-br from-indigo-700/40 to-sky-600/40 ring-1 ring-white/10"></div>
+              <div class="h-24 rounded-xl bg-gradient-to-br from-slate-700/60 to-slate-600/50 ring-1 ring-white/10"></div>
+            </div>
+            <p class="mt-4 text-sm text-[color:var(--muted)]">Calm, professional visuals—no images required.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planner -->
+    <section id="planner" class="mt-10 md:mt-14">
+      <div class="flex items-end justify-between mb-5 md:mb-6">
+        <h3 class="text-2xl md:text-3xl font-extrabold">Planner</h3>
+        <div class="text-[color:var(--muted)] text-sm">Modes for Business, Student, and Personal</div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <!-- Left: Mode & Quick add -->
+        <div class="lg:col-span-1 space-y-5">
+          <div class="card rounded-2xl p-5">
+            <p class="text-sm text-[color:var(--muted)] mb-2">Mode</p>
+            <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Planner modes">
+              <button data-mode="business" class="modeBtn card hover:bg-white/10 text-[color:var(--text)] px-3 py-2 rounded-xl font-semibold">Business</button>
+              <button data-mode="student" class="modeBtn card hover:bg-white/10 text-[color:var(--text)] px-3 py-2 rounded-xl font-semibold">Student</button>
+              <button data-mode="personal" class="modeBtn card hover:bg-white/10 text-[color:var(--text)] px-3 py-2 rounded-xl font-semibold">Personal</button>
+            </div>
+            <p id="modeHint" class="text-[color:var(--muted)] text-sm mt-3">Business mode: priorities, meetings, and follow-ups.</p>
+          </div>
+
+          <div class="card rounded-2xl p-5">
+            <p class="font-semibold">Quick add</p>
+            <form id="quickAddForm" class="mt-3 space-y-3">
+              <input required name="title" placeholder="Task title..." class="w-full card rounded-xl px-4 py-3 text-[color:var(--text)] placeholder-white/60 outline-none focus:ring-2 focus:ring-white/30">
+              <div class="grid grid-cols-2 gap-2">
+                <input name="when" type="date" class="card rounded-xl px-3 py-2 text-[color:var(--text)] outline-none focus:ring-2 focus:ring-white/20">
+                <select name="list" class="card rounded-xl px-3 py-2 text-[color:var(--text)] outline-none focus:ring-2 focus:ring-white/20">
+                  <option value="today">Today</option>
+                  <option value="week">This week</option>
+                  <option value="later">Later</option>
+                </select>
+              </div>
+              <button type="submit" class="no-tap-highlight bg-[color:var(--accent)] hover:bg-[color:var(--accent-strong)] text-slate-900 font-semibold px-4 py-2.5 rounded-xl shadow transition">Add task</button>
+            </form>
+            <p id="quickAddMsg" class="text-emerald-300 text-sm mt-2 hidden">Task added</p>
+          </div>
+
+          <div class="card rounded-2xl p-5">
+            <p class="font-semibold">Filters</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button data-filter="all" class="filterBtn card px-3 py-1.5 rounded-lg text-sm">All</button>
+              <button data-filter="open" class="filterBtn card px-3 py-1.5 rounded-lg text-sm">Open</button>
+              <button data-filter="done" class="filterBtn card px-3 py-1.5 rounded-lg text-sm">Done</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Lists -->
+        <div class="lg:col-span-2 grid md:grid-cols-3 gap-5">
+          <div class="card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold">Today</h4>
+              <button data-clear="today" class="text-[color:var(--muted)] hover:text-[color:var(--text)] text-sm">Clear</button>
+            </div>
+            <ul id="list-today" class="mt-3 space-y-2"></ul>
+          </div>
+          <div class="card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold">This week</h4>
+              <button data-clear="week" class="text-[color:var(--muted)] hover:text-[color:var(--text)] text-sm">Clear</button>
+            </div>
+            <ul id="list-week" class="mt-3 space-y-2"></ul>
+          </div>
+          <div class="card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold">Later</h4>
+              <button data-clear="later" class="text-[color:var(--muted)] hover:text-[color:var(--text)] text-sm">Clear</button>
+            </div>
+            <ul id="list-later" class="mt-3 space-y-2"></ul>
+          </div>
+
+          <!-- Utilities -->
+          <div class="md:col-span-3 card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-sm text-[color:var(--muted)]">
+              <span class="inline-flex h-5 w-5 rounded-full border border-white/30 items-center justify-center text-[10px]">✓</span>
+              Click the circle to mark done. Click × to remove.
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="saveBtn" class="no-tap-highlight card hover:bg-white/10 px-3 py-2 rounded-lg">Save locally</button>
+              <button id="loadBtn" class="no-tap-highlight card hover:bg-white/10 px-3 py-2 rounded-lg">Load</button>
+              <button id="exportBtn" class="no-tap-highlight card hover:bg-white/10 px-3 py-2 rounded-lg">Export</button>
+              <label class="no-tap-highlight card hover:bg-white/10 px-3 py-2 rounded-lg cursor-pointer">
+                Import
+                <input id="importInput" type="file" accept="application/json" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="mt-10 md:mt-14 card rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="grid md:grid-cols-3 gap-6 items-start">
+        <div class="md:col-span-2">
+          <h3 class="text-2xl md:text-3xl font-extrabold">About PlanFlow</h3>
+          <p class="mt-3 text-[color:var(--muted)]">
+            A focused, professional planner that adapts to your context. Smart defaults, quick input, and a calm interface keep you moving.
+          </p>
+          <ul class="mt-4 space-y-2 text-[color:var(--muted)]">
+            <li>• Three modes: Business, Student, Personal</li>
+            <li>• Quick add with date and list</li>
+            <li>• Filters, save, and backup</li>
+          </ul>
+        </div>
+        <div class="card rounded-2xl p-5">
+          <p class="font-semibold">Tip</p>
+          <p class="text-[color:var(--muted)] mt-1">Use “Save locally” before closing to keep today’s plan handy.</p>
+          <button id="aboutCopy" class="mt-4 no-tap-highlight w-full card hover:bg-white/10 text-[color:var(--text)] font-semibold px-4 py-2.5 rounded-xl transition">
+            Copy tagline
+          </button>
+          <p id="copyMsg" class="text-emerald-300 text-sm mt-2 hidden">Copied</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="mt-10 md:mt-14">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card rounded-3xl p-6 md:p-8 shadow-2xl">
+          <h3 class="text-2xl md:text-3xl font-extrabold">Contact</h3>
+          <p class="mt-2 text-[color:var(--muted)]">This demo shows instant feedback after you press send.</p>
+
+          <form id="contactForm" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-[color:var(--text)]/90 mb-1">Your name</label>
+              <input required type="text" name="name" placeholder="Alex"
+                     class="w-full card rounded-xl px-4 py-3 text-[color:var(--text)] placeholder-white/60 outline-none focus:ring-2 focus:ring-white/30">
+            </div>
+            <div>
+              <label class="block text-[color:var(--text)]/90 mb-1">Email</label>
+              <input required type="email" name="email" placeholder="you@example.com"
+                     class="w-full card rounded-xl px-4 py-3 text-[color:var(--text)] placeholder-white/60 outline-none focus:ring-2 focus:ring-white/30">
+            </div>
+            <div>
+              <label class="block text-[color:var(--text)]/90 mb-1">Message</label>
+              <textarea required name="message" rows="4" placeholder="What’s on your mind?"
+                        class="w-full card rounded-xl px-4 py-3 text-[color:var(--text)] placeholder-white/60 outline-none focus:ring-2 focus:ring-white/30"></textarea>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="submit" class="no-tap-highlight bg-[color:var(--accent)] hover:bg-[color:var(--accent-strong)] text-slate-900 font-semibold px-5 py-3 rounded-xl shadow-lg transition">
+                Send message
+              </button>
+              <span id="formStatus" class="text-[color:var(--muted)]"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between">
+          <div>
+            <h4 class="text-xl font-bold">Quick info</h4>
+            <ul class="mt-3 space-y-2 text-[color:var(--muted)]">
+              <li>• Location: Remote-first 🌍</li>
+              <li>• Hours: Mon–Fri</li>
+              <li>• Response: Under 24h</li>
+            </ul>
+          </div>
+          <div class="mt-6">
+            <a href="https://example.com" target="_blank" rel="noopener noreferrer"
+               class="no-tap-highlight inline-flex items-center gap-2 text-[color:var(--text)] card hover:bg-white/10 px-4 py-2 rounded-xl transition">
+              Visit example.com
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-10 md:mt-14 card rounded-2xl px-5 py-5 md:px-6 md:py-6 text-[color:var(--muted)] flex flex-col md:flex-row items-center justify-between gap-3">
+      <p>© <span id="year"></span> PlanFlow. All rights reserved.</p>
+      <a href="#home" class="no-tap-highlight inline-flex items-center gap-2 card hover:bg-white/10 px-4 py-2 rounded-xl transition">
+        Back to top ↑
+      </a>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 md:bottom-8 px-4 py-3 rounded-xl text-sm font-semibold text-slate-900 bg-emerald-300 shadow-2xl opacity-0 pointer-events-none transition">
+    Done
+  </div>
+
+  <script>
+    // Utility: toast messages
+    const toastEl = document.getElementById('toast');
+    function showToast(msg, timeout = 1600) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      toastEl.style.pointerEvents = 'auto';
+      setTimeout(() => {
+        toastEl.style.opacity = '0';
+        toastEl.style.pointerEvents = 'none';
+      }, timeout);
+    }
+
+    // Theme toggle with memory
+    const themeBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    function setTheme(dark) {
+      const html = document.documentElement;
+      if (dark) {
+        html.classList.add('dark');
+        themeIcon.textContent = '🌞';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.classList.remove('dark');
+        themeIcon.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      }
+    }
+    setTheme(localStorage.getItem('theme') === 'dark');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(!isDark);
+      showToast(isDark ? 'Light mode' : 'Dark mode');
+    });
+
+    // About: copy tagline
+    const aboutCopy = document.getElementById('aboutCopy');
+    const copyMsg = document.getElementById('copyMsg');
+    aboutCopy?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('Plan with clarity and confidence.');
+        copyMsg.classList.remove('hidden');
+        setTimeout(() => copyMsg.classList.add('hidden'), 1400);
+      } catch {
+        showToast('Copy not available');
+      }
+    });
+
+    // Contact form demo
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const name = formData.get('name');
+      form.reset();
+      status.textContent = 'Thanks, ' + name + '! We’ll be in touch shortly.';
+      showToast('Message sent');
+    });
+
+    // Planner state
+    const modeButtons = Array.from(document.querySelectorAll('.modeBtn'));
+    const modeHint = document.getElementById('modeHint');
+    const quickAddForm = document.getElementById('quickAddForm');
+    const quickAddMsg = document.getElementById('quickAddMsg');
+    const filterButtons = Array.from(document.querySelectorAll('.filterBtn'));
+
+    const lists = {
+      today: document.getElementById('list-today'),
+      week: document.getElementById('list-week'),
+      later: document.getElementById('list-later')
+    };
+
+    function updateModeUI(mode) {
+      const tips = {
+        business: 'Business mode: priorities, meetings, and follow-ups.',
+        student: 'Student mode: classes, study blocks, and deadlines.',
+        personal: 'Personal mode: errands, wellness, and hobbies.'
+      };
+      modeHint.textContent = tips[mode];
+      modeButtons.forEach(b => {
+        const active = b.dataset.mode === mode;
+        b.style.background = active ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.06)';
+        b.style.boxShadow = active ? 'inset 0 0 0 1.5px rgba(255,255,255,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)';
+      });
+      localStorage.setItem('planflow-mode', mode);
+    }
+
+    // Init mode
+    updateModeUI(localStorage.getItem('planflow-mode') || 'business');
+    modeButtons.forEach(btn => btn.addEventListener('click', () => updateModeUI(btn.dataset.mode)));
+
+    // Task item factory
+    function createTaskItem({ id, title, when }) {
+      const li = document.createElement('li');
+      li.dataset.id = id;
+      li.dataset.done = 'false';
+      li.className = 'group flex items-center gap-3 card rounded-xl px-3 py-2 text-[color:var(--text)] hover:bg-white/10';
+      li.innerHTML = `
+        <button aria-label="Mark done" class="done h-5 w-5 rounded-full border border-white/30 grid place-items-center text-[10px] text-white/90">✓</button>
+        <div class="flex-1">
+          <p class="font-medium leading-tight">${title}</p>
+          ${when ? `<p class="text-xs text-[color:var(--muted)]">${new Date(when).toLocaleDateString()}</p>` : ''}
+        </div>
+        <button aria-label="Delete" class="delete text-[color:var(--muted)] hover:text-[color:var(--text)] px-1">×</button>
+      `;
+
+      // Done toggle with subtle style change
+      li.querySelector('.done').addEventListener('click', () => {
+        const isDone = li.dataset.done === 'true';
+        li.dataset.done = (!isDone).toString();
+        li.style.opacity = isDone ? '1' : '.6';
+        li.querySelector('p').style.textDecoration = isDone ? 'none' : 'line-through';
+      });
+
+      // Delete
+      li.querySelector('.delete').addEventListener('click', () => li.remove());
+      return li;
+    }
+
+    // Add task
+    quickAddForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(quickAddForm);
+      const title = (fd.get('title') || '').toString().trim();
+      const when = fd.get('when');
+      const list = fd.get('list') || 'today';
+      if (!title) return;
+      const item = createTaskItem({ id: Date.now().toString(), title, when });
+      lists[list].appendChild(item);
+      quickAddForm.reset();
+      quickAddMsg.classList.remove('hidden');
+      setTimeout(() => quickAddMsg.classList.add('hidden'), 1100);
+    });
+
+    // Clear lists
+    document.querySelectorAll('[data-clear]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-clear');
+        lists[key].innerHTML = '';
+        showToast('List cleared');
+      });
+    });
+
+    // Filters
+    let currentFilter = 'all';
+    function applyFilter() {
+      Object.values(lists).forEach(ul => {
+        Array.from(ul.children).forEach(li => {
+          const done = li.dataset.done === 'true';
+          const visible =
+            currentFilter === 'all' ||
+            (currentFilter === 'open' && !done) ||
+            (currentFilter === 'done' && done);
+          li.style.display = visible ? '' : 'none';
+        });
+      });
+      filterButtons.forEach(b => {
+        const active = b.dataset.filter === currentFilter;
+        b.style.background = active ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.06)';
+        b.style.boxShadow = active ? 'inset 0 0 0 1.5px rgba(255,255,255,.35)' : 'inset 0 0 0 1px rgba(255,255,255,.18)';
+      });
+    }
+    filterButtons.forEach(b => b.addEventListener('click', () => {
+      currentFilter = b.dataset.filter;
+      applyFilter();
+    }));
+    applyFilter();
+
+    // Save / Load (local)
+    const STORAGE_KEY = 'planflow-data-v1';
+    function serialize() {
+      const get = (ul) => Array.from(ul.children).map(li => ({
+        id: li.dataset.id,
+        title: li.querySelector('p').textContent,
+        when: (li.querySelector('p + p')?.textContent) || '',
+        done: li.dataset.done === 'true'
+      }));
+      return {
+        mode: localStorage.getItem('planflow-mode') || 'business',
+        today: get(lists.today),
+        week: get(lists.week),
+        later: get(lists.later)
+      };
+    }
+    function parseDateLabel(label) {
+      // label is a localized date string; we keep it as-is for simplicity
+      return label;
+    }
+    function hydrate(data) {
+      Object.values(lists).forEach(ul => ul.innerHTML = '');
+      const addAll = (ul, items) => {
+        items.forEach(it => {
+          // attempt to keep original date label if present
+          const when = it.when ? parseDateLabel(it.when) : '';
+          const li = createTaskItem({ id: it.id, title: it.title, when: when });
+          if (it.done) {
+            li.dataset.done = 'true';
+            li.style.opacity = '.6';
+            li.querySelector('p').style.textDecoration = 'line-through';
+          }
+          ul.appendChild(li);
+        });
+      };
+      addAll(lists.today, data.today || []);
+      addAll(lists.week, data.week || []);
+      addAll(lists.later, data.later || []);
+      updateModeUI(data.mode || 'business');
+      applyFilter();
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize()));
+      showToast('Saved locally');
+    });
+    document.getElementById('loadBtn').addEventListener('click', () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return showToast('Nothing to load');
+      try {
+        hydrate(JSON.parse(raw));
+        showToast('Loaded');
+      } catch {
+        showToast('Load failed');
+      }
+    });
+
+    // Export / Import
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const data = JSON.stringify(serialize(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'planflow-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported');
+    });
+    const importInput = document.getElementById('importInput');
+    importInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        hydrate(data);
+        showToast('Imported');
+      } catch {
+        showToast('Import failed');
+      } finally {
+        importInput.value = '';
+      }
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984803d0a4e0bc57',t:'MTc1ODc3NzAyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
